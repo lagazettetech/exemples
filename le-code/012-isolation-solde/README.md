@@ -1,6 +1,6 @@
 # Le Code #012 — Deux lectures, deux soldes, dans la même transaction (JavaScript, PostgreSQL)
 
-Un relevé de compte affiche « solde : 100 € » et, juste en dessous, « opérations : 130 € ». Une fois sur mille,
+Un relevé de compte affiche « solde : 100 € » et, juste en dessous, « opérations : 130 € ». De temps en temps,
 impossible à reproduire en local. Pourtant, le calcul est fait dans **une** transaction.
 
 **Le problème : BEGIN ne fige rien.** Le relevé fait deux lectures : le solde du compte, puis la somme de ses
