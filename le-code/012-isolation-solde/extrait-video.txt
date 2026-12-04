@@ -1,0 +1,10 @@
+await db.query(`BEGIN ISOLATION
+  LEVEL REPEATABLE READ`);
+const solde = await db.query(`
+  SELECT solde FROM comptes
+  WHERE id = $1`, [id]);
+const somme = await db.query(`
+  SELECT sum(montant)
+  FROM operations
+  WHERE compte_id = $1`, [id]);
+await db.query('COMMIT');
