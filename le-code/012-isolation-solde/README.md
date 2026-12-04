@@ -53,9 +53,11 @@ Fichiers : `schema.sql` (comptes, opérations), `releve.js` (relevé naïf, rele
 `avecReessai`, crochet de test `glisserApres`), `test.mjs` (6 tests, deux connexions `pg` réelles : A = relevé,
 B = virement), `extrait-video.txt` (l'extrait de la vidéo, présent à l'identique dans `releve.js`, vérifié par le test 6).
 
-Sources : documentation PostgreSQL 18, « Transaction Isolation » (13.2.1 Read Committed, 13.2.2 Repeatable Read :
-instantané pris à la première instruction de la transaction, 13.2.3 Serializable) · « PostgreSQL Error Codes »
-(40001 serialization_failure) · node-postgres, « Transactions » (une transaction sur un seul client)
-(consultées le 04/12/2026).
+Sources (consultées le 04/12/2026, documentation PostgreSQL courante) :
+- « Transaction Isolation » (13.2.1 Read Committed, 13.2.2 Repeatable Read : instantané pris au début de la première
+  instruction hors contrôle de transaction) — https://www.postgresql.org/docs/current/transaction-iso.html
+- « Serialization Failure Handling » (réessayer toute la transaction) — https://www.postgresql.org/docs/current/mvcc-serialization-failure-handling.html
+- « PostgreSQL Error Codes » (40001 serialization_failure) — https://www.postgresql.org/docs/current/errcodes-appendix.html
+- node-postgres, « Transactions » (une transaction sur un seul client) — https://node-postgres.com/features/transactions
 
 Licence MIT — La Gazette Tech.
