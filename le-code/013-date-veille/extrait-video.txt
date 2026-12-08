@@ -1,0 +1,6 @@
+  // « 2026-12-17 » : un jour du
+  // calendrier, pas un instant.
+  const [a, m, j] = valeur
+    .split('-').map(Number);
+  // minuit LOCAL ; mois dès 0
+  return new Date(a, m - 1, j);

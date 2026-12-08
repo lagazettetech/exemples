@@ -1,0 +1,11 @@
+{
+  "name": "le-code-013-date-veille",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Le Code #013 — Ta date affiche la veille : new Date(\"AAAA-MM-JJ\") = minuit UTC → construire la date en local (JavaScript, testé sous Node dans 3 fuseaux, aucune dépendance)",
+  "scripts": {
+    "test": "TZ=America/Toronto node test.mjs && TZ=America/Montreal node test.mjs && TZ=Europe/Paris node test.mjs"
+  },
+  "license": "MIT"
+}
