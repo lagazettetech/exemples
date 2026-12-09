@@ -1,0 +1,6 @@
+await db.query('BEGIN');
+await db.query(`
+  SELECT id FROM comptes
+  WHERE id IN ($1, $2)
+  ORDER BY id FOR UPDATE`,
+  [de, vers]);

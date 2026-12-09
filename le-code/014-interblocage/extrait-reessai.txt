@@ -1,0 +1,7 @@
+for (let n = 1; ; n++) {
+  try { return await fn(n); }
+  catch (e) {
+    if (e.code !== '40P01'
+      || n >= essais) throw e;
+  }
+}
