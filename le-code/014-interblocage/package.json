@@ -1,0 +1,15 @@
+{
+  "name": "le-code-014-interblocage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Le Code #014 — Deux virements croisés : l'interblocage (deadlock). Verrouiller les comptes dans l'ordre des id (SELECT … ORDER BY id FOR UPDATE) supprime ce cycle ; réessai borné sur 40P01 (PostgreSQL réel via embedded-postgres)",
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "embedded-postgres": "^18.6.0-beta.19",
+    "pg": "^8.23.1"
+  }
+}
