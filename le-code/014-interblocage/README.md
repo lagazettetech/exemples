@@ -50,10 +50,14 @@ for (let n = 1; ; n++) {
 ```
 
 Test c : essai 1 → `40P01` (simulé), essai 2 → réussi, le compte n'est débité qu'une fois ; toute autre erreur est
-relancée sans réessai. Le prix de l'ordre fixe : les virements qui touchent **les mêmes comptes** passent l'un après
-l'autre. Les lectures simples ne sont pas bloquées.
+relancée sans réessai. Test c bis : même chose quand le `40P01` tombe sur le `SELECT … FOR UPDATE` lui-même. C'est pour
+ce cas que `BEGIN` et le verrouillage sont **dans** le `try` de `virement` : un `40P01` laisse la transaction avortée,
+et sans `ROLLBACK` l'essai suivant serait refusé (`25P02`, « current transaction is aborted »).
 
-Les montants (100 €, 10 €, 30 €) sont un **exemple**. L'entrelacement est forcé sans `sleep` : un point de rendez-vous
+L'ordre fixe n'ajoute pas d'attente : deux virements sur les mêmes comptes se seraient attendus de toute façon. Il
+transforme un échec (le cercle) en attente (une file). Les lectures simples ne sont pas bloquées.
+
+Les montants (100 €, 10 €, 25 €) sont un **exemple**. L'entrelacement est forcé sans `sleep` : un point de rendez-vous
 retient chaque virement après sa première écriture jusqu'à ce que l'autre ait aussi la sienne. Le cycle se produit à
 chaque exécution ; en revanche **quel** virement est annulé n'est pas prévisible, et le test n'en fait pas une règle.
 

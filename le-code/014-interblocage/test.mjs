@@ -4,6 +4,7 @@
 //      40P01 « deadlock detected », l'autre passe, un virement manque, la somme totale reste juste ;
 //   b. version ordonnée (SELECT … ORDER BY id FOR UPDATE), mêmes virements croisés : aucune erreur, les deux passent ;
 //   c. le réessai : 40P01 simulé → rollback, réessayé → réussi ; une autre erreur n'est pas réessayée ; borné ;
+//      c bis. même chose quand le 40P01 tombe sur le SELECT … FOR UPDATE (transaction avortée → ROLLBACK obligatoire) ;
 //   d. l'extrait de la vidéo est dans virement.mjs à l'identique ; ≤ 10 lignes, ≤ 32 caractères, sans crochet de test.
 // L'entrelacement est forcé sans `sleep` : un point de rendez-vous (`rendezVous`) retient chaque virement après sa
 // première écriture jusqu'à ce que l'AUTRE ait aussi la sienne. Résultat identique à chaque exécution
@@ -30,7 +31,7 @@ let n = 0; const ok = (m) => { n++; console.log('✓ ' + m); };
 const [admin, A, B] = [await connexion(), await connexion(), await connexion()];
 await admin.query(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
 
-// Exemple : compte 1 = 100 €, compte 2 = 100 €. Virement « A » : 1 → 2 de 10 €. Virement « B » : 2 → 1 de 30 €.
+// Exemple : compte 1 = 100 €, compte 2 = 100 €. Virement « A » : 1 → 2 de 10 €. Virement « B » : 2 → 1 de 25 €.
 const remettre = async () => {
   await admin.query('TRUNCATE comptes');
   await admin.query('INSERT INTO comptes (id, solde) VALUES (1, 100), (2, 100)');
@@ -54,7 +55,7 @@ const apres = (db, motif, action) => {
 // Lance les deux virements croisés ; renvoie, pour chacun, 'ok' ou le code d'erreur.
 const croises = (fn, dbA, dbB) => Promise.all([
   fn(dbA, 1, 2, 10).then(() => 'ok', (e) => e),
-  fn(dbB, 2, 1, 30).then(() => 'ok', (e) => e),
+  fn(dbB, 2, 1, 25).then(() => 'ok', (e) => e),
 ]);
 const statut = (r) => (r === 'ok' ? 'ok' : r.code);
 
@@ -72,8 +73,8 @@ try {
   assert.ok(ms >= 900, `l'interblocage n'est détecté qu'après deadlock_timeout (1 s) : ${ms} ms`);
   const sa = await soldes();
   assert.equal(sa[0] + sa[1], 200);                                   // la somme totale reste juste (aucun euro perdu)
-  const attendus = ra[0] === 'ok' ? [100 - 10, 100 + 10] : [100 + 30, 100 - 30];   // A→B seul : 90/110 ; B→A seul : 130/70
-  assert.deepEqual(sa, ra[0] === 'ok' ? [90, 110] : [130, 70]);
+  const attendus = ra[0] === 'ok' ? [100 - 10, 100 + 10] : [100 + 25, 100 - 25];   // A→B seul : 90/110 ; B→A seul : 125/75
+  assert.deepEqual(sa, ra[0] === 'ok' ? [90, 110] : [125, 75]);
   assert.deepEqual(sa, attendus);
   assert.equal((await A.query('SELECT 1 AS vivant')).rows[0].vivant, 1);   // ROLLBACK fait : connexions réutilisables
   assert.equal((await B.query('SELECT 1 AS vivant')).rows[0].vivant, 1);
@@ -85,8 +86,8 @@ try {
   const rb = await croises(virement, apres(A, /^BEGIN/, rdvB), apres(B, /^BEGIN/, rdvB));
   assert.deepEqual(rb, ['ok', 'ok']);
   const sb = await soldes();
-  assert.deepEqual(sb, [100 - 10 + 30, 100 + 10 - 30]);                // 120 / 80 : les deux virements sont passés
-  ok(`Ordonné (ORDER BY id FOR UPDATE), mêmes virements croisés : ${rb.join(' + ')}, aucune erreur ; soldes ${sb.join(' / ')} € (100 − 10 + 30, 100 + 10 − 30)`);
+  assert.deepEqual(sb, [100 - 10 + 25, 100 + 10 - 25]);                // 115 / 85 : les deux virements sont passés
+  ok(`Ordonné (ORDER BY id FOR UPDATE), mêmes virements croisés : ${rb.join(' + ')}, aucune erreur ; soldes ${sb.join(' / ')} € (100 − 10 + 25, 100 + 10 − 25)`);
 
   // Le plan confirme l'ordre : le verrouillage (LockRows) s'applique APRÈS le tri.
   const plan = (await admin.query('EXPLAIN SELECT id FROM comptes WHERE id IN (1, 2) ORDER BY id FOR UPDATE')).rows.map((r) => r['QUERY PLAN']).join('\n');
@@ -114,6 +115,26 @@ try {
   await assert.rejects(avecReessai(async () => { appels++; throw Object.assign(new Error('deadlock detected'), { code: '40P01' }); }, 3), { code: '40P01' });
   assert.equal(appels, 3);
   ok(`Réessai : ${journal.join(', ')} ; soldes ${(await soldes()).join(' / ')} € (débité une seule fois) ; une autre erreur (23505) n'est pas réessayée ; borné à 3 essais`);
+
+  // c bis. Réessai quand le 40P01 tombe sur le verrouillage lui-même (le SELECT … FOR UPDATE) : un vrai 40P01 laisse la
+  // transaction avortée ; sans ROLLBACK, l'essai suivant serait refusé (25P02 « current transaction is aborted »).
+  // On avorte donc réellement la transaction (requête en erreur) avant de lever le 40P01 simulé.
+  await remettre();
+  const journal2 = [];
+  const final2 = await avecReessai(async (essai) => {
+    const db = essai === 1
+      ? apres(A, /SELECT id FROM comptes/, async () => {
+        await A.query('SELECT 1/0').catch(() => {});
+        throw Object.assign(new Error('deadlock detected'), { code: '40P01' });
+      })
+      : A;
+    try { await virement(db, 1, 2, 10); journal2.push(`essai ${essai} → réussi`); return 'fait'; }
+    catch (e) { journal2.push(`essai ${essai} → ${e.code}`); throw e; }
+  });
+  assert.equal(final2, 'fait');
+  assert.deepEqual(journal2, ['essai 1 → 40P01', 'essai 2 → réussi']);
+  assert.deepEqual(await soldes(), [90, 110]);
+  ok(`Réessai, 40P01 sur le SELECT … FOR UPDATE (transaction réellement avortée) : ${journal2.join(', ')} ; ROLLBACK fait, soldes ${(await soldes()).join(' / ')} €`);
 
   // d. Les extraits de la vidéo.
   const src = readFileSync(new URL('./virement.mjs', import.meta.url), 'utf8');

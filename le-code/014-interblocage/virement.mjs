@@ -24,17 +24,18 @@ export async function virementNaif(db, de, vers, montant) {
 // En SQL, `ORDER BY` est appliqué avant le verrouillage de `FOR UPDATE` (doc PostgreSQL, SELECT › The Locking
 // Clause), puis le débit et le crédit se font sur des lignes déjà verrouillées. Trier sur la clé primaire,
 // jamais modifiée. L'extrait de la vidéo est le bloc entre les deux repères ci-dessous (à l'identique,
-// au retrait près).
+// au retrait près). BEGIN et le verrouillage sont DANS le `try` : si le 40P01 tombe sur le SELECT … FOR UPDATE,
+// le ROLLBACK remet la connexion en état (sinon le réessai suivant serait refusé : 25P02).
 export async function virement(db, de, vers, montant) {
-  // <extrait-video>
-  await db.query('BEGIN');
-  await db.query(`
-    SELECT id FROM comptes
-    WHERE id IN ($1, $2)
-    ORDER BY id FOR UPDATE`,
-    [de, vers]);
-  // </extrait-video>
   try {
+    // <extrait-video>
+    await db.query('BEGIN');
+    await db.query(`
+      SELECT id FROM comptes
+      WHERE id IN ($1, $2)
+      ORDER BY id FOR UPDATE`,
+      [de, vers]);
+    // </extrait-video>
     await db.query('UPDATE comptes SET solde = solde - $2 WHERE id = $1', [de, montant]);
     await db.query('UPDATE comptes SET solde = solde + $2 WHERE id = $1', [vers, montant]);
     await db.query('COMMIT');
