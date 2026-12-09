@@ -54,7 +54,7 @@ relancée sans réessai. Test c bis : même chose quand le `40P01` tombe sur le 
 ce cas que `BEGIN` et le verrouillage sont **dans** le `try` de `virement` : un `40P01` laisse la transaction avortée,
 et sans `ROLLBACK` l'essai suivant serait refusé (`25P02`, « current transaction is aborted »).
 
-L'ordre fixe n'ajoute pas d'attente : deux virements sur les mêmes comptes se seraient attendus de toute façon. Il
+Entre deux virements, l'ordre fixe n'ajoute pas d'attente : deux virements sur les mêmes comptes se seraient attendus de toute façon. Il
 transforme un échec (le cercle) en attente (une file). Les lectures simples ne sont pas bloquées.
 
 Les montants (100 €, 10 €, 25 €) sont un **exemple**. L'entrelacement est forcé sans `sleep` : un point de rendez-vous
@@ -66,7 +66,7 @@ npm install && npm test   # Node 18+ ; PostgreSQL réel via embedded-postgres (b
 ```
 
 Fichiers : `schema.sql` (comptes), `virement.mjs` (virement naïf, virement ordonné, `avecReessai`), `test.mjs`
-(4 tests, trois connexions `pg` réelles), `extrait-video.txt` et `extrait-reessai.txt` (les extraits de la vidéo,
+(5 tests, trois connexions `pg` réelles), `extrait-video.txt` et `extrait-reessai.txt` (les extraits de la vidéo,
 présents à l'identique dans `virement.mjs`, entre les repères `<extrait-…>`, vérifiés par le test d).
 
 Sources (consultées le 09/12/2026, documentation PostgreSQL courante) :
