@@ -1,0 +1,8 @@
+const invites = ["Zoé",
+  "Émilie", "alice", "Bruno"];
+invites.sort();
+// Bruno, Zoé, alice, Émilie
+const fr = new Intl.Collator(
+  "fr", { numeric: true });
+invites.sort(fr.compare);
+// alice, Bruno, Émilie, Zoé
