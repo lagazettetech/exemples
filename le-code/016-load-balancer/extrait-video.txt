@@ -1,0 +1,10 @@
+const rr = (srv, n) =>
+  srv[n % srv.length];
+
+const least = (srv, n) => {
+  let choix = rr(srv, n);
+  for (const s of srv)
+    if (s.actifs < choix.actifs)
+      choix = s;
+  return choix;
+};

@@ -1,0 +1,10 @@
+{
+  "name": "le-code-016-load-balancer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Le Code #016 — Load balancer : 100 requêtes chacun, et un serveur coule. Round-robin vs moins de requêtes en cours, et deux au hasard (JavaScript, simulation déterministe, aucune dépendance)",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test", "simulation": "node simulation.js" },
+  "license": "MIT"
+}
