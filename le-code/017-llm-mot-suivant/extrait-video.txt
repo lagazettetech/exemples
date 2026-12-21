@@ -1,0 +1,8 @@
+function softmax(notes, T) {
+  const m = Math.max(...notes);
+  const e = notes.map(n =>
+    Math.exp((n - m) / T));
+  const s = e.reduce((a, b) =>
+    a + b);
+  return e.map(x => x / s);
+}
