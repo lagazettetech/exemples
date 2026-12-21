@@ -1,0 +1,10 @@
+{
+  "name": "le-code-017-llm-mot-suivant",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Le Code #017 — Toujours le mot le plus probable ? L'IA se met à radoter. Mini-modèle bigramme : softmax avec température, glouton, tirage, top-p (JavaScript, graine fixe, aucune dépendance)",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test", "demo": "node demo.js" },
+  "license": "MIT"
+}
