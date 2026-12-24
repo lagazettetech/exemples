@@ -1,0 +1,10 @@
+{
+  "name": "le-code-018-seau-a-jetons",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Le Code #018 — Ton API répond 429 : le seau à jetons. Fenêtre fixe (200 requêtes en 1 s pour une limite de 100/min) contre seau à jetons (capacité + recharge), en-tête Retry-After (JavaScript, aucune dépendance)",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test", "demo": "node demo.js" },
+  "license": "MIT"
+}
