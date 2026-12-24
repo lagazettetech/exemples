@@ -1,0 +1,10 @@
+function attente(s, t) {
+  s.jetons = Math.min(s.cap,
+    s.jetons + (t - s.t) * s.r);
+  s.t = t;
+  if (s.jetons >= 1) {
+    s.jetons -= 1; return 0;
+  }
+  return Math.ceil(
+    (1 - s.jetons) / s.r);
+}
