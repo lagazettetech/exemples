@@ -1,0 +1,10 @@
+{
+  "name": "le-code-019-cache-stampede",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Le Code #019 — Le cache expire à midi pile, la base tombe. Cache naïf (1 000 requêtes ratent le cache → 1 000 requêtes en base) contre une promesse en vol par clé (1 requête), expiration anticipée probabiliste XFetch (JavaScript, aucune dépendance)",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test", "demo": "node demo.js" },
+  "license": "MIT"
+}
