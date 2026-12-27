@@ -5,7 +5,7 @@ Vidéo : à venir.
 La page d'accueil est en cache pour 60 secondes. À midi pile, l'entrée expire. Au même instant, **1 000 requêtes**
 la demandent : toutes ratent le cache, et toutes lancent **la même requête lourde** en base. La base, que le cache
 devait protéger, reçoit 1 000 fois le même travail (test 2). On appelle ça une **ruée sur le cache** (*cache
-stampede*, *dog-piling*, *thundering herd*).
+stampede*, *dog-piling*).
 
 La parade : **une seule requête recalcule, les autres attendent son résultat**. En JavaScript, ce résultat est une
 promesse ; il suffit de la garder, par clé, tant qu'elle est en vol.
