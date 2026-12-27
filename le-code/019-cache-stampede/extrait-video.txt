@@ -1,0 +1,9 @@
+function unSeul(enVol, cle, f) {
+  let p = enVol.get(cle);
+  if (!p) {
+    p = f().finally(() =>
+      enVol.delete(cle));
+    enVol.set(cle, p);
+  }
+  return p;
+}
