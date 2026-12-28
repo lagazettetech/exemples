@@ -1,0 +1,9 @@
+// ambigu : 2^(n-1) découpages
+const lent = /^(a+)+$/;
+// un seul chemin par caractère
+const sur = /^a+$/;
+
+const MAX = 254;
+const valide = (texte, re) =>
+  texte.length <= MAX &&
+  re.test(texte);

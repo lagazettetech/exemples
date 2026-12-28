@@ -1,0 +1,10 @@
+{
+  "name": "le-code-020-regex-retour-arriere",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Le Code #020 — La regex qui fige le serveur. Retour arrière catastrophique de /^(a+)+$/ et d'une validation d'e-mail naïve (le temps double à chaque caractère, la boucle d'événements de Node est bloquée), motif corrigé sans ambiguïté et garde de longueur (JavaScript, aucune dépendance)",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test", "mesure": "node mesure.js" },
+  "license": "MIT"
+}
