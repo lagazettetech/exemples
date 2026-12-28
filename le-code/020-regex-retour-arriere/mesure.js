@@ -3,7 +3,7 @@
 // 2. Même chose sur la validation d'e-mail naïve (emailLent).
 // 3. Les motifs corrigés sur 100 000 caractères.
 // 4. Pendant la regex, Node ne fait rien d'autre : un setTimeout(0) attend la fin.
-// Lancer : node mesure.js (environ 5 s, presque tout pour n = 27 et 28).
+// Lancer : node mesure.js (environ 8 s, presque tout pour n = 27 à 30).
 import { lent, sur, emailLent, emailSur } from './motifs.js';
 
 /** Durée (ms) d'un appel re.test(texte), et son résultat. */
@@ -38,6 +38,12 @@ for (let n = 20; n <= 28; n++) {
 const duree = (t) => (t < 60_000 ? `${Math.round(t / 1000)} s` : t < 3_600_000 ? `${Math.round(t / 60_000)} min` : `${(t / 3_600_000).toFixed(1).replace('.', ',')} h`);
 const prolonge = (n) => duree(avant.a * 2 ** (n - 28));
 console.log(`   extrapolation (×2 par « a », non mesurée) : n = 30 ≈ ${prolonge(30)}, n = 35 ≈ ${prolonge(35)}, n = 40 ≈ ${prolonge(40)}`);
+// La validation d'e-mail est plus lente à démarrer : on la mesure vraiment jusqu'à 30 « a ».
+for (let n = 29; n <= 30; n++) {
+  const e = chrono(emailLent, 'a'.repeat(n) + '!');
+  if (e.resultat) throw new Error('le motif aurait dû refuser');
+  console.log(`   emailLent, n = ${n} (mesuré) : ${ms(e.ms).trim()} ms`);
+}
 
 console.log('');
 console.log('2. Motifs corrigés, 100 000 caractères');

@@ -70,6 +70,7 @@ l'ambiguïté et sa correction. Pour une vraie inscription, le seul test fiable 
 | 28 | **1 621 ms** | ×2,0 | 559 ms | ×2,0 |
 
 En prolongeant ce doublement (non mesuré) : 30 « a » ≈ 6 s, 35 ≈ 3 min, 40 ≈ 1,8 h.
+Mesuré en plus sur `emailLent` : 29 « a » + « ! » = 1 109 ms ; **30 « a » + « ! » = 2 225 ms**.
 
 Motifs corrigés sur 100 001 caractères : `/^a+$/` 0,16 ms ; `emailSur` 0,45 ms (et 0,66 ms sur « a.a.a.…! »).
 
@@ -111,7 +112,7 @@ node mesure.js    # le tableau ci-dessus, environ 5 s
 ## Limites
 
 - **La garde de longueur réduit le pire cas, elle ne le supprime pas.** Avec `MAX = 254`, une adresse de 30
-  caractères passe : sur `emailLent`, elle coûte encore environ 2 s (559 ms à 28, ×2 par caractère). La garde protège un motif **sans**
+  caractères passe : sur `emailLent`, elle coûte encore environ 2 s (2 225 ms mesurées à 30 « a » + « ! »). La garde protège un motif **sans**
   ambiguïté (dont le coût grandit avec la longueur) ; elle ne répare pas un motif ambigu (test 7).
 - **Tous les quantificateurs imbriqués ne sont pas lents** : la doc de Node le dit, V8 en traite certains vite.
   À l'inverse, une alternance qui se chevauche (`(a|a)*`) peut l'être sans imbrication visible. Le bon test :
