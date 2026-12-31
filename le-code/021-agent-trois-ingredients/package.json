@@ -1,0 +1,10 @@
+{
+  "name": "le-code-021-agent-trois-ingredients",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Le Code #021 — Ton agent IA lit un mail… et envoie tes factures. Les trois ingrédients d'une fuite (données privées, contenu non fiable, sortie vers l'extérieur), session marquée non fiable et garde dans la boucle d'outils, avec confirmation humaine (modèle simulé, JavaScript, aucune dépendance)",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test" },
+  "license": "MIT"
+}
