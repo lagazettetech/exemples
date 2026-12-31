@@ -1,0 +1,10 @@
+// avant chaque appel d'outil
+function garde(session, outil) {
+  if (session.nonFiable &&
+      outil.sortant) {
+    return session.confirmer
+      ? 'demander'
+      : 'refuser';
+  }
+  return 'ok';
+}
