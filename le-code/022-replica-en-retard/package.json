@@ -1,0 +1,10 @@
+{
+  "name": "le-code-022-replica-en-retard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Le Code #022 — Tu publies, tu recharges : le post a disparu. Une copie en retard sur la principale, et le repère de session (la version de ta dernière écriture) qui oriente la lecture (simulation en mémoire, JavaScript, aucune dépendance)",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test" },
+  "license": "MIT"
+}

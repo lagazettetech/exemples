@@ -1,0 +1,8 @@
+// repère de session
+function lire(id, session) {
+  if (copie.version
+      >= session.version) {
+    return copie.lire(id);
+  }
+  return principale.lire(id);
+}
